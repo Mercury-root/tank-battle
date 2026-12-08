@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071015">
+  <meta name="description" content="坦克大战 TANK BATTLE —— 一款纯 HTML5 Canvas 制作的街机坦克生存游戏。驾驶战车，击退无尽波次。">
+  <title>坦克大战 · TANK BATTLE</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%230a171c%22/><path d=%22M14 26h24v20H14z%22 fill=%22%23f0b43a%22/><circle cx=%2234%22 cy=%2236%22 r=%2210%22 fill=%22%23101f24%22 stroke=%22%23ffe7a0%22 stroke-width=%223%22/><path d=%22M34 36h22%22 stroke=%22%23ffe7a0%22 stroke-width=%225%22 stroke-linecap=%22round%22/><path d=%22M14 46h8v8h-8zm18 0h8v8h-8z%22 fill=%22%23101f24%22/></svg>">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand" aria-label="坦克大战 Tank Battle">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none"><rect x="4" y="12" width="20" height="16" rx="3" fill="currentColor"/><circle cx="22" cy="20" r="8" fill="#0a171c" stroke="currentColor" stroke-width="3"/><path d="M22 20h11" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M7 28h6v4H7zm13 0h6v4h-6z" fill="#0a171c"/></svg>
+        </span>
+        <div class="brand-text">
+          <h1>坦克大战</h1>
+          <p>TANK BATTLE <span>/</span> SURVIVAL</p>
+        </div>
+      </div>
+
+      <div class="hud" aria-label="战斗状态">
+        <div class="stat">
+          <span class="stat-label">分数</span>
+          <strong id="score">000000</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">波次</span>
+          <strong id="wave">01</strong>
+        </div>
+        <div class="stat stat-best">
+          <span class="stat-label">最高分</span>
+          <strong id="best">000000</strong>
+        </div>
+        <div class="armor">
+          <div class="armor-head">
+            <span>装甲</span>
+            <b id="armorText">100</b>
+          </div>
+          <div class="armor-track"><i id="armorFill"></i></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="icon-btn" id="soundBtn" type="button" aria-label="切换音效" aria-pressed="true" title="音效">
+          <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="M15 8.5a5 5 0 0 1 0 7"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/></svg>
+          <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z"/><path d="m16 9 5 6m0-6-5 6"/></svg>
+        </button>
+        <button class="icon-btn" id="pauseBtn" type="button" aria-label="暂停游戏" title="暂停 / 继续 (P)">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <div class="stage" id="stage">
+        <canvas id="game" width="960" height="600" tabindex="0" aria-label="坦克大战游戏区域">
+          你的浏览器不支持 Canvas，请更新浏览器后再试。
+        </canvas>
+
+        <div class="screen-overlay" id="overlay">
+
+          <section class="screen is-active" data-screen="menu">
+            <div class="menu-layout">
+              <div class="hero-copy">
+                <p class="eyebrow"><span class="live-dot"></span> ARCADE SURVIVAL // 01</p>
+                <h2 class="game-title">坦克<span>大战</span></h2>
+                <p class="game-subtitle">TANK BATTLE</p>
+                <p class="game-desc">驾驶孤军战车，穿越钢铁废墟。<br>击退无尽波次，别让装甲归零。</p>
+                <button class="btn btn-primary" type="button" data-action="start">
+                  <span>开始战斗</span>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 7l5 5-5 5"/></svg>
+                </button>
+                <p class="start-hint">按 <kbd>Enter</kbd> 或点击开始</p>
+              </div>
+
+              <aside class="field-manual" aria-label="作战手册">
+                <div class="manual-head"><span>作战手册</span><em>FIELD MANUAL</em></div>
+                <div class="manual-desktop">
+                  <div class="manual-row">
+                    <div class="key-cluster" aria-hidden="true">
+                      <kbd>W</kbd>
+                      <div><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+                    </div>
+                    <div><b>驾驶战车</b><small>方向键同样可用</small></div>
+                  </div>
+                  <div class="manual-row">
+                    <div class="mouse-icon" aria-hidden="true"><span></span></div>
+                    <div><b>鼠标瞄准</b><small>炮塔自动转向准星</small></div>
+                  </div>
+                  <div class="manual-row">
+                    <div class="space-key" aria-hidden="true"><kbd>SPACE</kbd></div>
+                    <div><b>开火</b><small>按住左键或空格连射</small></div>
+                  </div>
+                </div>
+                <div class="manual-touch">
+                  <div class="manual-row">
+                    <div class="stick-glyph" aria-hidden="true"><i></i></div>
+                    <div><b>左侧摇杆</b><small>驾驶战车</small></div>
+                  </div>
+                  <div class="manual-row">
+                    <div class="stick-glyph is-aim" aria-hidden="true"><i></i></div>
+                    <div><b>右侧摇杆</b><small>瞄准并自动开火</small></div>
+                  </div>
+                  <div class="manual-row">
+                    <div class="pause-glyph" aria-hidden="true"><i></i><i></i></div>
+                    <div><b>暂停</b><small>右上角暂停按钮</small></div>
+                  </div>
+                </div>
+                <div class="manual-tip">
+                  <span>!</span>
+                  <p>砖墙可被摧毁，钢墙不可。收集发光补给，撑过每一波。</p>
+                </div>
+                <div class="best-line">本机最高分 <strong id="menuBest">000000</strong></div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="paused">
+            <div class="center-card">
+              <p class="eyebrow"><span class="live-dot"></span> SYSTEM HOLD</p>
+              <h2>战斗暂停</h2>
+              <p class="card-desc">引擎怠速，战场已冻结。<br>按 <kbd>P</kbd> 或 <kbd>Esc</kbd> 继续。</p>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="button" data-action="resume"><span>继续战斗</span></button>
+                <button class="btn btn-ghost" type="button" data-action="restart">重新开始</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" data-screen="gameover">
+            <div class="center-card gameover-card">
+              <p class="eyebrow danger"><span class="live-dot"></span> CHASSIS OFFLINE</p>
+              <h2>战车损毁</h2>
+              <p class="card-desc" id="gameoverDesc">你战斗到了最后一刻。</p>
+              <div class="result-grid">
+                <div><span>最终得分</span><strong id="finalScore">0</strong></div>
+                <div><span>抵达波次</span><strong id="finalWave">1</strong></div>
+                <div><span>击毁战车</span><strong id="finalKills">0</strong></div>
+              </div>
+              <div class="new-record" id="newRecord" hidden>★ 新纪录 ★</div>
+              <div class="btn-row">
+                <button class="btn btn-primary" type="button" data-action="start"><span>再战一次</span></button>
+                <button class="btn btn-ghost" type="button" data-action="menu">返回主菜单</button>
+              </div>
+            </div>
+          </section>
+
+        </div>
+
+        <div class="touch-controls" id="touchControls" aria-hidden="true">
+          <div class="touch-zone" id="moveZone">
+            <div class="touch-base"><div class="touch-knob"></div></div>
+            <span class="touch-label">移动</span>
+          </div>
+          <div class="touch-zone touch-zone-right" id="aimZone">
+            <div class="touch-base"><div class="touch-knob"></div></div>
+            <span class="touch-label">瞄准 / 开火</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="underbar">
+        <div class="legend">
+          <span><kbd>WASD</kbd> 移动</span>
+          <span><kbd>鼠标</kbd> 瞄准</span>
+          <span><kbd>左键 / 空格</kbd> 开火</span>
+          <span><kbd>P</kbd> 暂停</span>
+        </div>
+        <p class="build-tag">HTML5 CANVAS <span>·</span> LOCAL HIGH SCORE <span>·</span> NO MERCY</p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="rotate-hint" aria-hidden="true">
+    <div class="phone-icon"></div>
+    <p>横屏游玩体验更佳</p>
+  </div>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+  <script src="game.js" defer></script>
+</body>
+</html>
