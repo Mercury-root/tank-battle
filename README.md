@@ -2,6 +2,8 @@
 
 一款用 **HTML5 Canvas + 原生 JavaScript** 制作的俯视角街机坦克生存游戏。无需框架、无需构建、没有外部资源，打开网页即可开战。
 
+**🎮 在线试玩：[mercury-root.github.io/tank-battle](https://mercury-root.github.io/tank-battle/)**
+
 驾驶孤军战车穿越钢铁废墟，击退一波又一波敌军。砖墙可以被炮火摧毁，钢墙则能提供永久掩体；击毁敌军有机会掉落护盾、速射、三连炮和装甲修复补给。
 
 ![坦克大战主菜单](docs/preview-menu.png)
